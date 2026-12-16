@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "./ui/theme.css";
+
+@theme {
+  /* MANCHESTER TECHNOLOGIES COLOUR THEME: deep maroon, near-black and gold, in the style the college chose */
+  --color-primary: #2a0f0e;         /* maroon-black ink */
+  --color-primary-hover: #170707;
+
+  --color-secondary: #8b2c26;       /* maroon */
+  --color-secondary-hover: #74211d;
+
+  --color-accent: #eee6e3;
+  --color-background: #faf7f5;      /* warm off-white */
+  --color-surface: #ffffff;
+
+  --color-navy: #2a0f0e;
+  --color-gold: #d4a537;
+  --color-slate: #0f172a;
+
+  /* The indigo, violet and blue shades used across the screens are the maroon scale, so every button, highlight and
+     badge follows the theme without editing each screen. Gold highlights use the amber scale as before. */
+  --color-indigo-50: #fbf4f3;  --color-indigo-100: #f6e4e2; --color-indigo-200: #ecc6c2; --color-indigo-300: #dc9b95;
+  --color-indigo-400: #c46a62; --color-indigo-500: #a8443c; --color-indigo-600: #8b2c26; --color-indigo-700: #74211d;
+  --color-indigo-800: #5f1c19; --color-indigo-900: #4a1715; --color-indigo-950: #2a0b0a;
+  --color-violet-50: #fbf4f3;  --color-violet-100: #f6e4e2; --color-violet-200: #ecc6c2; --color-violet-300: #dc9b95;
+  --color-violet-400: #c46a62; --color-violet-500: #a8443c; --color-violet-600: #8b2c26; --color-violet-700: #74211d;
+  --color-violet-800: #5f1c19; --color-violet-900: #4a1715; --color-violet-950: #2a0b0a;
+  --color-blue-50: #fbf4f3;    --color-blue-100: #f6e4e2;   --color-blue-200: #ecc6c2;   --color-blue-300: #dc9b95;
+  --color-blue-400: #c46a62;   --color-blue-500: #a8443c;   --color-blue-600: #8b2c26;   --color-blue-700: #74211d;
+  --color-blue-800: #5f1c19;   --color-blue-900: #4a1715;   --color-blue-950: #2a0b0a;
+
+  /* UNIVERSAL TYPOGRAPHY: Times New Roman on every screen, as on the printed papers */
+  --font-sans: "Times New Roman", Times, serif;
+}
+
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: #1e293b; /* Slate 800 - Professional dark gray text */
+  margin: 0;
+  padding: 0;
+}
+
+/* ── UNIFORM TYPOGRAPHY FOR QUESTIONS, OPTIONS & KATEX MATH ── */
+/* Prevents KaTeX default 1.21em scaling so math matches surrounding text size 100% */
+.katex {
+  font-size: 1em !important;
+  font-weight: 400 !important;
+  text-rendering: auto;
+}
+
+/* ── PREVENT EQUATIONS & MATRICES FROM OVERFLOWING COLUMNS ── */
+.katex-display {
+  font-size: 1em !important;
+  margin: 0.3em 0 !important;
+  max-width: 100% !important;
+  /* no scroll bar under an equation: a wide display line wraps instead (math-wrap, utils/mathPipeline.js) */
+  overflow: visible !important;
+}
+
+/* KaTeX draws the minus, plus and fraction signs as hairlines; in small sizes (powers like mol^-1, 10^-10) they faded
+   out on a monitor or projector. A slight outline on screen keeps every sign visible (print is sharp enough without). */
+@media screen {
+  .katex .mbin, .katex .mrel, .katex .mord, .katex .mop, .katex .mpunct { -webkit-text-stroke: 0.3px currentColor; }
+}
+
+/* a display line rendered by mathPipeline as display-style inline maths: centred, and it wraps after = + → like text */
+.katex-display.math-wrap {
+  display: block !important;
+  text-align: center !important;
+}
+.katex-display.math-wrap > .katex {
+  display: inline !important;
+  white-space: normal !important;
+  text-align: center;
+}
+
+.katex {
+  max-width: 100% !important;
+}
+
+.question-block {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+}
+
+.katex * {
+  font-weight: 400 !important;
+}
+
+.math-renderer {
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  font-style: normal;
+}
+
+/* HTML: <div class="loader"></div> */
+.loader {
+  --s: 15px;
+  width: calc(var(--s)*2.33);
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: space-between;
+}
+.loader::before,
+.loader::after {
+  content: "";
+  width: var(--s);
+  --_g: no-repeat radial-gradient(farthest-side,#1e3a8a 94%,#0000);
+  background:
+    var(--_g) top,
+    var(--_g) bottom;
+  background-size: 100% var(--s);
+  transform-origin: 50% calc(100% - var(--s)/2);
+  animation: l30 1s infinite;
+}
+.loader::after {
+  transform-origin: 50% calc(var(--s)/2);
+}
+@keyframes l30 {
+   70%,100% {transform:rotate(-270deg)}
+}
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes moveGradient {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+
+@keyframes sap-bounce {
+  0% { transform: translateY(0); opacity: 0.5; }
+  100% { transform: translateY(-8px); opacity: 1; }
+}
+
+/* question cards show diagrams at their normal size; the resize buttons belong to the older paper editor only */
+.qpc-body .diagram-resize-toolbar { display: none !important; }

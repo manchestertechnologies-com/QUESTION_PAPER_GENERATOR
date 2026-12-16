@@ -1,0 +1,254 @@
+/*
+ * App-wide look. Applies to everything EXCEPT the question paper (.a4-print-document and its children keep their own styling)
+ * and printing (see the @media print block at the end).
+ */
+
+:root {
+  --ink: #2a0f0e;
+  --ink-2: #5f1c19;
+  --saffron: #8b2c26;
+  --canvas: #faf7f5;
+  --hairline: rgba(15, 23, 42, 0.08);
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03);
+  --shadow-2: 0 4px 14px -4px rgba(15, 23, 42, 0.12), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-3: 0 18px 40px -14px rgba(42, 15, 14, 0.28), 0 6px 14px -6px rgba(15, 23, 42, 0.12);
+  --display: "Times New Roman", Times, serif;
+}
+
+/* soft canvas: warm light with two faint colour washes, fixed so it does not scroll with the page */
+body {
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(900px 520px at 8% -8%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(1000px 600px at 100% 0%, rgba(49, 46, 129, 0.08), transparent 55%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* headings get the display face (the paper does not) */
+h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.015em; }
+.a4-print-document h1, .a4-print-document h2, .a4-print-document h3, .a4-print-document h4,
+.a4-engine-wrapper h1, .a4-engine-wrapper h2, .a4-engine-wrapper h3, .a4-engine-wrapper h4 { font-family: inherit; letter-spacing: inherit; }
+
+::selection { background: rgba(99, 102, 241, 0.3); }
+
+/* one consistent keyboard focus ring */
+:where(button, a, input, select, textarea, [role="button"], summary):focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* quieter scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, 0.45) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(71, 85, 105, 0.6); background-clip: content-box; border: 2px solid transparent; }
+
+/* cards: softer edges and layered shadows instead of flat borders (the paper is excluded) */
+:where(main, .app-surface) :where(.rounded-2xl, .rounded-3xl):where(.bg-white):not(.a4-print-document *) {
+  border-color: var(--hairline);
+  box-shadow: var(--shadow-1);
+}
+
+/* buttons feel pressable everywhere */
+button:not(:disabled), [role="button"] { transition: transform 0.12s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease; }
+button:not(:disabled):active { transform: scale(0.97); }
+
+/* inputs */
+:where(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], select, textarea):not(.a4-print-document *) {
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+:where(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], select, textarea):focus {
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+}
+
+/* reusable pieces for new code */
+.glass { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: var(--shadow-2); }
+.glass-dark { background: rgba(42, 15, 14, 0.78); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.08); }
+.surface { background: #fff; border: 1px solid var(--hairline); border-radius: 22px; box-shadow: var(--shadow-1); }
+.eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--saffron); }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+@media print {
+  body { background: #fff !important; background-image: none !important; }
+  /* The admin sidebar is hidden in print, but the space kept for it (an inline padding-left) stayed and pushed every printed
+     paper into the right half of the page with narrow, broken columns. */
+  .admin-shell-content { padding-left: 0 !important; padding-right: 0 !important; }
+}
+
+/* ───────────── App-wide refinement of the existing Tailwind screens ─────────────
+   These rules re-skin the older pages (lists, tables, forms, buttons) without touching their markup or behaviour.
+   Everything inside the question paper (.a4-print-document) and its engine wrapper is excluded. */
+
+/* softer heavy weights and a readable minimum size for tiny labels */
+.app-surface .font-black:not(.a4-print-document *, .a4-engine-wrapper *) { font-weight: 800; }
+.app-surface .text-\[10px\]:not(.a4-print-document *, .a4-engine-wrapper *),
+.app-surface .text-\[9px\]:not(.a4-print-document *, .a4-engine-wrapper *),
+.app-surface .text-\[8px\]:not(.a4-print-document *, .a4-engine-wrapper *) { font-size: 10.5px; }
+
+/* titles: strong but not shouting */
+.app-surface :is(h1, h2, h3).uppercase:not(.a4-print-document *, .a4-engine-wrapper *) { letter-spacing: -0.005em; }
+
+/* cards */
+.app-surface :is(.rounded-xl, .rounded-2xl, .rounded-3xl).bg-white:not(.a4-print-document *, .a4-engine-wrapper *, input, button, select) {
+  border-color: var(--hairline);
+  box-shadow: var(--shadow-1);
+}
+.app-surface :is(.rounded-2xl, .rounded-3xl).bg-white.shadow-md:not(.a4-print-document *),
+.app-surface :is(.rounded-2xl, .rounded-3xl).bg-white.shadow-xl:not(.a4-print-document *) { box-shadow: var(--shadow-3); }
+
+/* primary buttons: navy + gold become a gradient with a soft lift on hover */
+.app-surface button.bg-navy.text-gold:not(.a4-print-document *, :disabled),
+.app-surface a.bg-navy.text-gold:not(.a4-print-document *) {
+  background-image: linear-gradient(90deg, #2a0f0e, #5f1c19);
+  box-shadow: 0 10px 22px -12px rgba(42, 15, 14, 0.6);
+}
+.app-surface button.bg-navy.text-gold:not(.a4-print-document *, :disabled):hover { transform: translateY(-1px); }
+.app-surface button.bg-gold.text-navy:not(.a4-print-document *, :disabled) { box-shadow: 0 10px 22px -12px rgba(99, 102, 241, 0.7); }
+
+/* tables: calm header, row hover, rounded container */
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) { border-collapse: separate; border-spacing: 0; }
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) thead th {
+  background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  border-bottom: 1px solid #e2e8f0;
+}
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) tbody tr { transition: background-color 0.15s ease; }
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) tbody tr:hover { background: #fbfaf5; }
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) td { border-bottom: 1px solid #eef2f7; }
+
+/* form controls: roomier, friendlier */
+.app-surface :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):not(.a4-print-document *, .a4-engine-wrapper *) {
+  border-radius: 12px;
+}
+.app-surface input[type="checkbox"], .app-surface input[type="radio"] { accent-color: var(--saffron); }
+
+/* status pills keep a consistent rounded look */
+.app-surface :is(.bg-emerald-100, .bg-red-100, .bg-amber-100, .bg-blue-100, .bg-gray-100):is(span):not(.a4-print-document *) { border-radius: 999px; }
+
+/* modals: blurred backdrop and larger radius for the common fixed overlays */
+.app-surface .fixed.inset-0:is(.bg-black\/50, .bg-black\/60, .bg-slate-900\/60, .bg-slate-950\/60, .bg-black\/70):not(.a4-print-document *) { backdrop-filter: blur(4px); }
+.app-surface .fixed.inset-0 > :is(.rounded-2xl, .rounded-3xl).bg-white { box-shadow: var(--shadow-3); border: 1px solid rgba(255, 255, 255, 0.6); }
+
+/* entrance for page content */
+/* Opacity only, and no fill: an element that is (or was) animating `transform` becomes the containing block of every `position: fixed`
+   dialog inside it, which made dialogs open clipped, off-centre and underneath the header. This must stay transform-free. */
+@keyframes page-rise { from { opacity: 0; } to { opacity: 1; } }
+.page-rise { animation: page-rise 0.3s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) { .page-rise { animation: none; } }
+
+/* page titles written in capitals in the markup read better in normal case at large sizes */
+.app-surface :is(h1, h2).uppercase:is(.text-2xl, .text-3xl, .text-4xl):not(.a4-print-document *, .a4-engine-wrapper *) { text-transform: none; font-size: 1.65rem; line-height: 1.2; }
+
+/* ───── page header actions (PageShell): existing buttons in a compact, calm style ───── */
+.page-hero-actions button {
+  background: #fff !important; color: #2a0f0e !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important;
+  padding: 0 16px !important; height: 40px; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important;
+  text-transform: none !important; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important; background-image: none !important; transform: none;
+}
+.page-hero-actions button:hover:not(:disabled) { border-color: #cbd5e1 !important; box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.15) !important; }
+.page-hero-actions button:first-child, .page-hero-actions > div > button:first-child {
+  background: #2a0f0e !important; color: #fff !important; border-color: #2a0f0e !important;
+}
+.page-hero-actions button:first-child:hover:not(:disabled) { background: #5f1c19 !important; }
+
+
+/* ───────────── Contrast pass (WCAG AA) ─────────────
+   Measured on the real screens: light-grey captions, amber text and white-on-green buttons were below 4.5:1. These rules lift them
+   without changing layout. The question paper (.a4-print-document) is excluded. */
+.app-surface .text-slate-400:not(.a4-print-document *, .a4-engine-wrapper *),
+.app-surface .text-gray-400:not(.a4-print-document *, .a4-engine-wrapper *) { color: #5b6b80; }
+.app-surface .text-slate-500:not(.a4-print-document *, .a4-engine-wrapper *),
+.app-surface .text-gray-500:not(.a4-print-document *, .a4-engine-wrapper *) { color: #475569; }
+.app-surface .text-amber-600:not(.a4-print-document *, .a4-engine-wrapper *) { color: #b45309; }
+.app-surface .text-emerald-600:not(.a4-print-document *, .a4-engine-wrapper *) { color: #047857; }
+.app-surface .text-red-500:not(.a4-print-document *, .a4-engine-wrapper *), .app-surface .text-rose-500:not(.a4-print-document *, .a4-engine-wrapper *) { color: #dc2626; }
+
+/* white-on-colour buttons: use the 700 shades so the label reads clearly */
+.app-surface .bg-emerald-500:not(.a4-print-document *), .app-surface .bg-emerald-600:not(.a4-print-document *) { background-color: #047857; }
+.app-surface .bg-emerald-600:hover:not(.a4-print-document *), .app-surface .hover\:bg-emerald-700:hover:not(.a4-print-document *) { background-color: #065f46; }
+.app-surface .bg-red-500:not(.a4-print-document *):not(.rounded-full), .app-surface .bg-red-600:not(.a4-print-document *):not(.rounded-full) { background-color: #b91c1c; }
+.app-surface .bg-blue-600:not(.a4-print-document *), .app-surface .bg-indigo-600:not(.a4-print-document *) { background-color: #8b2c26; }
+
+/* muted text on the dark panels (sidebar, wizard card, banners) */
+.app-surface .text-white\/30, .app-surface .text-white\/35, .app-surface .text-white\/40, .app-surface .text-white\/45 { color: rgba(255, 255, 255, 0.66); }
+.app-surface .text-white\/50, .app-surface .text-white\/55 { color: rgba(255, 255, 255, 0.74); }
+.app-surface .text-white\/60, .app-surface .text-white\/65 { color: rgba(255, 255, 255, 0.8); }
+
+/* eyebrow labels: maroon on light, gold on dark */
+.eyebrow { color: #74211d; }
+.text-white .eyebrow, .bg-\[\#120505\] .eyebrow, .eyebrow-dark { color: #e0b84c; }
+
+/* readable minimum sizes for the smallest labels */
+.app-surface .text-\[11px\]:not(.a4-print-document *, .a4-engine-wrapper *) { font-size: 12px; }
+.app-surface .text-\[10px\]:not(.a4-print-document *, .a4-engine-wrapper *) { font-size: 11.5px; }
+.app-surface .text-\[9px\]:not(.a4-print-document *, .a4-engine-wrapper *), .app-surface .text-\[8px\]:not(.a4-print-document *, .a4-engine-wrapper *) { font-size: 10.5px; }
+
+/* a touch more definition for card edges and the page canvas */
+:root { --hairline: rgba(42, 15, 14, 0.11); --canvas: #faf7f5; }
+
+/* the older pages tint text with a slash-opacity of the brand colours (text-slate/40, text-navy/40): lift them to readable greys */
+.app-surface .text-slate\/20, .app-surface .text-slate\/30, .app-surface .text-slate\/40, .app-surface .text-slate\/50,
+.app-surface .text-navy\/30, .app-surface .text-navy\/40, .app-surface .text-navy\/50 { color: #5b6b80; }
+.app-surface .text-slate\/60, .app-surface .text-slate\/70, .app-surface .text-navy\/60, .app-surface .text-navy\/70 { color: #475569; }
+.app-surface .bg-white .text-gold\/70, .app-surface .bg-gray-50 .text-gold\/70 { color: #b45309; }
+
+/* the pale accent token reads on dark surfaces; on white and light-grey cards the same names use the deeper indigo */
+.app-surface .bg-white .text-gold:not(.bg-navy, [class*="bg-[#"], button), .app-surface .bg-gray-50 .text-gold:not(.bg-navy, button), .app-surface .bg-slate-50 .text-gold:not(.bg-navy, button), .app-surface .surface .text-gold:not(.bg-navy, button), .app-surface .bg-surface .text-gold:not(.bg-navy, button) { color: #74211d; }
+
+/* ───── dialogs: one modern frame for every older modal ───── */
+.app-surface .fixed.inset-0 > div[class*="rounded-[2.5rem]"], .app-surface .fixed.inset-0 > div[class*="rounded-3xl"][class*="bg-white"] {
+  border-radius: 24px; border-bottom-width: 0 !important; box-shadow: var(--shadow-3); outline: 1px solid rgba(15, 23, 42, 0.06);
+}
+.app-surface .fixed.inset-0 h2.uppercase, .app-surface .fixed.inset-0 h3.uppercase { text-transform: none; letter-spacing: -0.01em; }
+
+/* ───── sticky top bars must never let the page show through them while scrolling ───── */
+header.glass { background: #ffffff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-bottom: 1px solid var(--hairline) !important; box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 8px 20px -14px rgba(15, 23, 42, 0.25); }
+/* anchors and scrollIntoView stop below the bar instead of under it */
+html { scroll-padding-top: 5.5rem; }
+[id$="-section"], section[id] { scroll-margin-top: 5.5rem; }
+
+
+/* ───────────── Luxe layer: serif display type, warm ivory canvas, champagne accents, depth ───────────── */
+:root {
+  --champagne: #d6b878;
+  --champagne-deep: #a8843f;
+  --display-serif: "Times New Roman", Times, serif;
+  --ivory: #f6f4ef;
+  --shadow-luxe: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 48px -28px rgba(42, 15, 14, 0.35), 0 8px 18px -10px rgba(60, 45, 20, 0.12);
+}
+/* headings: the same bold modern sans as the rest of the app (the theme the college chose) */
+.font-display { font-family: var(--display); letter-spacing: -0.025em; font-weight: 800; }
+
+/* warm paper-like canvas with a champagne glow and a faint indigo shadow */
+body {
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(900px 540px at 6% -10%, rgba(214, 184, 120, 0.22), transparent 62%),
+    radial-gradient(1100px 640px at 100% 0%, rgba(99, 102, 241, 0.07), transparent 58%),
+    radial-gradient(800px 500px at 50% 110%, rgba(214, 184, 120, 0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* cards: warm hairline, light-from-above edge, deeper soft shadow, gentle lift on hover */
+.surface { background: #fffefb; border: 1px solid rgba(90, 70, 30, 0.12); box-shadow: var(--shadow-luxe); transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease; }
+.surface:hover { border-color: rgba(168, 132, 63, 0.35); }
+
+/* primary dark buttons get a sheen and an inner highlight - they feel like a physical key */
+button[class*="bg-[#2a0f0e]"]:not(:disabled), a[class*="bg-[#2a0f0e]"], button.bg-indigo-600:not(:disabled), a.bg-indigo-600 {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 46%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 12px 24px -14px rgba(42, 15, 14, 0.7);
+}
+button.bg-indigo-600:not(:disabled):hover, button[class*="bg-[#2a0f0e]"]:not(:disabled):hover { transform: translateY(-1px); }
+
+/* a hairline of champagne under the portal bar */
+header.glass { box-shadow: 0 1px 0 rgba(214, 184, 120, 0.45), 0 10px 24px -16px rgba(42, 15, 14, 0.3) !important; }
+
+/* selection and focus pick up the champagne */
+::selection { background: rgba(214, 184, 120, 0.45); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .surface:hover { transform: translateY(-1px); }
+}

@@ -1,0 +1,50 @@
+﻿# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production builds
+client/dist/
+dist/
+
+# Python libraries installed at build time for the OMR scanner
+server/omr_engine/pylibs/
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+server/.env
+
+# Temporary / Scratch files
+source_repo/
+test_db.js
+scratch/
+.system_generated/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# OMR Python generated/debug artifacts
+__pycache__/
+*.py[cod]
+server/omr_engine/alignment_debug/
+
+# Student enrolment / SATS lists are personal data and must not be committed
+*ENROLL*SATS*.pdf
+*enroll*sats*.pdf
+
+# Chrome downloaded by Puppeteer (see server/.puppeteerrc.cjs)
+server/.cache/
+
+# test coverage output
+server/coverage/
+coverage/
+_old_deploy_settings/
