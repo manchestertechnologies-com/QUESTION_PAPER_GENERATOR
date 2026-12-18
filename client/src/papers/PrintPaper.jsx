@@ -19,7 +19,7 @@ import {
 } from './printSettings';
 
 const LAST_LOOK_KEY = 'paper-print-look'; // the look last used on this computer, the starting point for the next paper
-const LOGO = '/logo.png';
+const LOGO = '/logo-print.png'; // see-through logo for paper (the site logo has a black background)
 const WATERMARK = '/watermark.png';
 
 /** Visible length of a piece of text (maths commands and markup do not take space on paper). */

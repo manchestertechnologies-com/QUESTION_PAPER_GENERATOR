@@ -563,9 +563,9 @@ function textToRuns(rawText, options = {}) {
  */
 function getLocalLogoBuffer() {
     const candidates = [
-        path.resolve('server/public/logo.png'),
-        path.resolve('client/public/logo.png'),
-        path.resolve('../client/public/logo.png'),
+        path.resolve('server/public/logo-print.png'),
+        path.resolve('client/public/logo-print.png'),
+        path.resolve('../client/public/logo-print.png'),
     ];
     for (const p of candidates) {
         if (fs.existsSync(p)) {
@@ -588,7 +588,7 @@ function getLocalWatermarkBuffer() {
         path.resolve('client/public/watermark-faded.png'),
         path.resolve('../server/public/watermark-faded.png'),
         path.resolve('../client/public/watermark-faded.png'),
-        path.resolve('server/public/logo.png'),
+        
     ];
     for (const p of candidates) {
         if (fs.existsSync(p)) {

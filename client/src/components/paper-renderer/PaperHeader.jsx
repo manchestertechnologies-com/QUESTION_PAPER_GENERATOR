@@ -58,7 +58,7 @@ export function PaperHeader({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '4px' }}>
                     <div style={{ width: '56px', height: '56px', flexShrink: 0 }}>
                         <img 
-                            src="/logo.png" 
+                            src="/logo-print.png" 
                             alt="Manchester Technologies" 
                             style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                         />

@@ -195,7 +195,7 @@ export default function A4SolutionKey({
                                 <div className="text-center border-b-2 border-slate-900 pb-4 mb-6">
                                     <div className="flex items-center justify-center gap-3 mb-2">
                                         <img
-                                            src="/logo.png"
+                                            src="/logo-print.png"
                                             alt="Manchester Technologies"
                                             className="w-14 h-14 object-contain rounded-full border border-slate-200 shadow-xs"
                                             onError={e => { e.currentTarget.style.display = 'none'; }}
