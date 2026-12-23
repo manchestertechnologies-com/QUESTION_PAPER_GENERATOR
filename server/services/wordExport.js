@@ -300,6 +300,18 @@ function repairBrokenLatexFraction(str) {
 }
 
 /**
+ * True when a match question's columns are written as a LaTeX table ($$\begin{array}...$$ or tabular), e.g. a three-column
+ * "Column-I / Column-II / Column-III" table. The maths renderer draws that table whole; cutting the text at the words
+ * "Column-I" / "Column-II" split the LaTeX into pieces ("} &", "text{", "hline") and printed garbage.
+ */
+function columnsInLatexTable(text) {
+    const s = String(text || '');
+    if (!/\\begin\{(?:array|tabular)\}/.test(s)) return false;
+    const outside = s.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^$]*\$/g, ' ');
+    return !/(?:^|\n)\s*(?:\*\*)?(?:Column|List)\s*[-:]?\s*(?:I|1|A)\b/i.test(outside);
+}
+
+/**
  * Robust Match the Following parser
  */
 function parseMatchFromText(q) {
@@ -317,6 +329,9 @@ function parseMatchFromText(q) {
         }
         return { introText: cleanQuestionText(q.questionText || q.question || ''), pairs };
     }
+    // columns written as a LaTeX table: no pairs, the question is written out whole
+    if (columnsInLatexTable(q.questionText || q.question || '')) return { introText: cleanQuestionText(q.questionText || q.question || ''), pairs: [] };
+
     let txt = cleanQuestionText(q.questionText || q.question || '');
     if (!txt) return { introText: '', pairs: [] };
 

@@ -246,6 +246,18 @@ function pairsFromLists(left, right) {
     return { pairs, titles: { left: leftTitle, right: rightTitle } };
 }
 
+/**
+ * True when a match question's columns are written as a LaTeX table ($$\begin{array}...$$ or tabular), e.g. a three-column
+ * "Column-I / Column-II / Column-III" table. The maths renderer draws that table whole; cutting the text at the words
+ * "Column-I" / "Column-II" split the LaTeX into pieces ("} &", "text{", "hline") and printed garbage.
+ */
+export function columnsInLatexTable(text) {
+    const s = String(text || '');
+    if (!/\\begin\{(?:array|tabular)\}/.test(s)) return false;
+    const outside = s.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^$]*\$/g, ' ');
+    return !/(?:^|\n)\s*(?:\*\*)?(?:Column|List)\s*[-:]?\s*(?:I|1|A)\b/i.test(outside);
+}
+
 /** Parse match the following from text when matchPairs array is empty */
 export function parseMatchFromText(q) {
     let rawText = q.questionText || q.question || '';
@@ -280,6 +292,9 @@ export function parseMatchFromText(q) {
             titles,
         };
     }
+
+    // columns written as a LaTeX table: no pairs, the whole text is shown (the table renders as maths)
+    if (columnsInLatexTable(rawText)) return { introText: cleanQuestionText(rawText), pairs: [] };
 
     let txt = cleanQuestionText(rawText);
     if (!txt) return { introText: '', pairs: [] };

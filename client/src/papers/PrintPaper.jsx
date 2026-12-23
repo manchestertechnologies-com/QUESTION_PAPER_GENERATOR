@@ -1,7 +1,7 @@
 // The printed paper. Layout settings on the left, the A4 paper on the right exactly as it prints. "Print / Save as PDF" uses
 // the browser's own print, so what you see is what comes out. The settings (columns, options per line, labels, pictures,
 // font, spacing, marks, watermark, ...) are saved with the paper, and the look is remembered for the next paper.
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import MathRenderer from '../components/MathRenderer';
@@ -53,6 +53,35 @@ function T({ v, opt = false }) {
 }
 
 /**
+ * Question text whose display maths (a LaTeX table such as a three-column match table, a long equation) is wider than the
+ * column is set smaller until it fits. The page clips each column at its edge, so a wide table lost its last column in
+ * two-column papers. CSS zoom also shrinks the height, so the page layout measures the size that is printed.
+ */
+function Stem({ v }) {
+    const ref = useRef(null);
+    useLayoutEffect(() => {
+        const box = ref.current;
+        if (!box) return undefined;
+        const fit = () => {
+            const width = box.clientWidth;
+            if (!width) return;
+            // a wrapping display line wraps instead of overflowing, but a table inside one cannot wrap
+            box.querySelectorAll('.katex-display').forEach(el => {
+                el.style.zoom = '';
+                const need = el.scrollWidth;
+                if (need > width + 1) el.style.zoom = String(Math.max(0.5, width / need));
+            });
+        };
+        fit();
+        let live = true;
+        document.fonts?.ready?.then(() => { if (live) fit(); });
+        return () => { live = false; };
+    }, [v]);
+    if (!v) return null;
+    return <div ref={ref} className="pq-stem"><T v={v} /></div>;
+}
+
+/**
  * A question's picture at a fixed height (upscaled when the file is small), narrower when a wide picture would not fit the
  * width. `overridePx` draws it smaller so its question fits the page.
  */
@@ -100,7 +129,7 @@ const PrintQuestion = memo(function PrintQuestion({ q, number, marks, ps, colWid
     );
     const main = (
         <>
-            {m.stem && <div className="pq-stem"><T v={m.stem} /></div>}
+            {m.stem && <Stem v={m.stem} />}
             {m.statements.length > 0 && (
                 <div className="pq-statements">
                     {m.statements.map((s, i) => (
@@ -108,7 +137,7 @@ const PrintQuestion = memo(function PrintQuestion({ q, number, marks, ps, colWid
                     ))}
                 </div>
             )}
-            {m.outro && <div className="pq-stem"><T v={m.outro} /></div>}
+            {m.outro && <Stem v={m.outro} />}
             {m.kind === 'assertion' && (
                 <div className="pq-statements">
                     <div className="pq-stmt"><b className="pq-stmt-l">Assertion (A):</b><span><T v={m.assertion} /></span></div>
