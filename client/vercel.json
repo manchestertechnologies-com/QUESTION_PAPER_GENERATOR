@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://question-paper-generator-yy53.onrender.com/api/:path*"
+      "destination": "https://question-paper-generator-34l6.onrender.com/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://question-paper-generator-yy53.onrender.com/uploads/:path*"
+      "destination": "https://question-paper-generator-34l6.onrender.com/uploads/:path*"
     },
     {
       "source": "/((?!assets/|logo.png|campus.webp|watermark.png|favicon.*|.*\\.[a-zA-Z0-9]+$).*)",
