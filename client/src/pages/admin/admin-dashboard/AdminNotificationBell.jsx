@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { inUse, onReturn } from '../../../utils/activity';
 import { useNavigate } from 'react-router-dom';
 import api from '../../../api';
 
@@ -19,8 +20,9 @@ export const AdminNotificationBell = () => {
 
     useEffect(() => {
         fetchNotifications();
-        const interval = setInterval(fetchNotifications, 30000); // 30s low-overhead polling
-        return () => clearInterval(interval);
+        const interval = setInterval(() => { if (inUse()) fetchNotifications(); }, 30000); // not while nobody is using the page
+        const stop = onReturn(fetchNotifications);
+        return () => { clearInterval(interval); stop(); };
     }, []);
 
     const unreadCount = notifications.filter(n => !n.is_read).length;

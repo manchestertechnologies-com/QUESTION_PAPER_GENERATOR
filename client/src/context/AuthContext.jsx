@@ -13,7 +13,10 @@ export const AuthProvider = ({ children }) => {
             return null;
         }
     });
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => {
+        // a saved sign-in opens the page at once; it is checked in the background and cleared if the server rejects it
+        try { return !(localStorage.getItem('token') && localStorage.getItem('user')); } catch { return true; }
+    });
 
     useEffect(() => {
         const initAuth = async () => {
@@ -53,7 +56,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            const res = await api.post('/api/auth/login', { email, password }, { timeout: 35000 });
+            const res = await api.post('/api/auth/login', { email, password }, { timeout: 100000 });
             if (res.data.token) {
                 localStorage.setItem('token', res.data.token);
             }
@@ -67,7 +70,7 @@ export const AuthProvider = ({ children }) => {
                 throw { msg: 'Server is warming up from sleep mode. Please wait 15 seconds and click Login again.' };
             }
             if (!err.response) {
-                throw { msg: 'Server is starting up. Please wait a few moments and click Login again.' };
+                throw { msg: 'The server did not answer. Check the internet connection and try again; if it keeps happening, tell the administrator.' };
             }
             throw err.response ? err.response.data : new Error('Login failed');
         }

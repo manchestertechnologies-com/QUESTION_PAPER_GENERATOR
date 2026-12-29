@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -12,6 +12,20 @@ const UnifiedLogin = () => {
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+
+    const [slow, setSlow] = useState(false);
+
+    // fetch the dashboard's code while the person types, so it opens straight after sign-in
+    useEffect(() => {
+        const id = setTimeout(() => { import('../admin/AdminDashboard').catch(() => {}); }, 1200);
+        return () => clearTimeout(id);
+    }, []);
+    // the free server sleeps when unused: say so instead of leaving a bare spinner
+    useEffect(() => {
+        if (!isSubmitting) return undefined;
+        const id = setTimeout(() => setSlow(true), 4000);
+        return () => { clearTimeout(id); setSlow(false); };
+    }, [isSubmitting]);
 
     // If already logged in, redirect them
     if (user) {
@@ -122,6 +136,7 @@ const UnifiedLogin = () => {
                                     <><span>Sign in</span><ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" /></>
                                 )}
                             </motion.button>
+                            {slow && <p role="status" className="text-center text-xs font-semibold text-slate-500">Starting the server. The first sign-in after a quiet spell can take about a minute; please keep this page open.</p>}
                         </form>
 
                         <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400"><ShieldCheck size={13} /> Secure sign-in for faculty and administrators</p>

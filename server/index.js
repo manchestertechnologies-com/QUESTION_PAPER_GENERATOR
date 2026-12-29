@@ -196,23 +196,23 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 if (process.env.NODE_ENV !== 'test') {
-    // ── Async startup: check the database, then start listening ──────────────────
-    (async () => {
-        // 1. Warm up Supabase PostgreSQL pool (subject question databases)
-        try {
-            const pool = require('./config/postgres');
-            await pool.query('SELECT 1');
-            console.log('✅ Supabase PostgreSQL Connected for Manchester Technologies');
-            const storage = require('./services/postgresStorage');
-            await storage.seedDefaultBlueprints();
-        } catch (pgErr) {
-            console.warn('⚠️ Supabase PostgreSQL connection notice:', pgErr.message);
-        }
-
-        // 2. Start the HTTP server
+    // ── Startup: listen at once, connect to the database in the background ────────
+    (() => {
+        // 1. Start the HTTP server first: a sleeping server answers sooner when it does not wait for the database
         const server = app.listen(PORT, '0.0.0.0', () => {
             console.log(`✅ Manchester Technologies QPG Server running on port ${PORT}`);
         });
+        // 2. Connect to the database and prepare the default blueprints in the background
+        (async () => {
+            try {
+                const pool = require('./config/postgres');
+                await pool.query('SELECT 1');
+                console.log('✅ Supabase PostgreSQL Connected for Manchester Technologies');
+                await require('./services/postgresStorage').seedDefaultBlueprints();
+            } catch (pgErr) {
+                console.warn('⚠️ Supabase PostgreSQL connection notice:', pgErr.message);
+            }
+        })();
         // Platform load balancers keep connections open for about 60 s; Node closes idle ones after 5 s by default, which
         // shows up as sporadic 502 errors on the next request over a reused connection.
         startKeepAwake();
@@ -241,15 +241,13 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 /**
- * Keep the server awake and fast.
- * Render's free plan puts the service to sleep after 15 minutes without visitors; the first person to open the site then
- * waits close to a minute. Every 10 minutes the server calls its own public address (RENDER_EXTERNAL_URL is set by Render;
- * KEEP_AWAKE_URL overrides it), which counts as a visit, so it never falls asleep. It also keeps the chapter lists of every
- * subject loaded, so the paper screens open without waiting for the question databases.
- * Set KEEP_AWAKE=off to disable.
+ * Prepare the chapter lists so the first screens are quick, and (only when asked) keep the server awake.
+ * Render's free plan has 750 hours a month for all free services together and suspends them when the hours run out, so the
+ * server is allowed to sleep after 15 minutes without visitors; the next visitor waits about a minute.
+ * KEEP_AWAKE=on makes the server call its own address every 10 minutes so that it never sleeps.
  */
 function startKeepAwake() {
-    if (String(process.env.KEEP_AWAKE || '').toLowerCase() === 'off' || process.env.NODE_ENV === 'test') return;
+    if (process.env.NODE_ENV === 'test') return;
     const url = String(process.env.KEEP_AWAKE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
     const warmChapters = async () => {
         try {
@@ -261,7 +259,7 @@ function startKeepAwake() {
     };
     setTimeout(warmChapters, 5 * 1000).unref();
     setInterval(warmChapters, 25 * 60 * 1000).unref();
-    if (!url) return;
+    if (!url || String(process.env.KEEP_AWAKE || '').toLowerCase() !== 'on') return;
     setInterval(async () => {
         try {
             const ctrl = new AbortController();

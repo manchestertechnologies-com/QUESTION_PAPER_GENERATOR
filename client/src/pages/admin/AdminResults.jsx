@@ -3,8 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../../api';
 import { downloadFile } from '../../utils/downloadFile';
 import { downloadJsonSheet } from '../../utils/xlsxExport';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { loadPdf } from '../../utils/pdf';
 
 export default function AdminResults() {
     const navigate = useNavigate();
@@ -168,8 +167,16 @@ export default function AdminResults() {
         }
     };
 
-    const exportPDF = () => {
+    const exportPDF = async () => {
         if (!results || results.length === 0) return;
+        let pdf;
+        try {
+            pdf = await loadPdf();
+        } catch {
+            setMsg('Could not load the PDF maker. Check the connection and try again.');
+            return;
+        }
+        const { jsPDF, autoTable } = pdf;
         const doc = new jsPDF('landscape');
         const exam = exams.find(e => e._id === selectedExam);
         const examName = exam?.title || 'Exam Results';

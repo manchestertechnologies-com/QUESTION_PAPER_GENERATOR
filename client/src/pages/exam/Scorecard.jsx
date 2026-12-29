@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { loadPdf } from '../../utils/pdf';
 import api from '../../api';
 
 import MathRenderer from '../../components/MathRenderer';
@@ -101,10 +100,11 @@ export default function Scorecard() {
             .catch(() => setLoading(false));
     }, [examId, sessionId]);
 
-    const downloadPDF = () => {
+    const downloadPDF = async () => {
         if (!data) return;
         setDownloadingPdf(true);
         try {
+            const { jsPDF, autoTable } = await loadPdf();
             const doc = new jsPDF('p', 'mm', 'a4');
             const pageWidth = doc.internal.pageSize.getWidth();
             const pageHeight = doc.internal.pageSize.getHeight();

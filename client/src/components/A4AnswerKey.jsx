@@ -4,8 +4,7 @@ import api from '../api';
 import { getResolvedAnswerLabel } from '../utils/sanitize';
 import { generatePaperSet } from '../utils/pqrsGenerator';
 import { downloadArraySheet } from '../utils/xlsxExport';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { loadPdf } from '../utils/pdf';
 
 // Helper: map full subject name to 3-4 letter uppercase standard abbreviation
 function getSubjectAbbr(sub = '') {
@@ -224,8 +223,9 @@ export default function A4AnswerKey({
     };
 
     // High-fidelity Vector PDF export matching user reference image exactly
-    const handleDownloadPdf = () => {
+    const handleDownloadPdf = async () => {
         try {
+            const { jsPDF, autoTable } = await loadPdf();
             const doc = new jsPDF({
                 orientation: 'landscape',
                 unit: 'mm',

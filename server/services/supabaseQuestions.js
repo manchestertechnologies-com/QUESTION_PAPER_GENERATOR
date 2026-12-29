@@ -27,7 +27,7 @@ const memoryTestQuestions = new Map();
 
 // In-memory cache for subject metadata (5 min TTL)
 const metadataCache = new Map();
-const METADATA_TTL_MS = 30 * 60 * 1000; // chapter lists rarely change; the keep-awake job refreshes them every 25 minutes
+const METADATA_TTL_MS = 30 * 60 * 1000; // chapter lists rarely change; the warm-up job in index.js refreshes them every 25 minutes
 
 // UUID to database key routing cache (e.g. 'uuid-123' -> 'math_11')
 const MAX_UUID_CACHE_SIZE = 100000;

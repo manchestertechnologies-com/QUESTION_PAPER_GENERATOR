@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { RefreshCw, Wrench, Wifi } from 'lucide-react';
 import { API_URL } from '../api';
+import { inUse, onReturn } from '../utils/activity';
 
 /**
  * Keeps the website honest when the server is being updated or is unreachable:
  *   - "maintenance": an admin switched maintenance on (or MAINTENANCE_MODE is set on the server) -> shows the admin's message
- *   - "down": the server did not answer sensibly three checks in a row (a deploy, a restart, a sleeping host) -> shows the same
- *     friendly screen, and the page comes back by itself the moment the server answers again.
+ *   - "down": the server has not answered for longer than a sleeping server takes to start (WAKE_TIME) -> shows a friendly screen, and the page comes back by itself the moment the server answers again.
  * Never shown while a student is inside an exam (/exam/...): the exam screen keeps its own saving and retry logic.
  * A build-time switch, VITE_MAINTENANCE=1, shows the screen with no server involved (for a front-end-only release window).
  */
@@ -15,6 +15,8 @@ const BUILD_FLAG = String(import.meta.env.VITE_MAINTENANCE || '') === '1';
 const OK_EVERY = 30000;
 const BAD_EVERY = 10000;
 const FAILS_BEFORE_SHOWING = 3;
+// the free server sleeps when nobody uses the site and takes about a minute to start: that is not an outage
+const WAKE_TIME = 75000;
 
 const inExam = () => /^\/exam\//.test(window.location.pathname);
 
@@ -70,7 +72,7 @@ export function MaintenanceScreen({ message, until, checking, onRetry, mode }) {
                 <span className="mx-auto w-20 h-20 rounded-3xl bg-white p-2 shadow-2xl ring-2 ring-indigo-400/60 block">
                     <img src="/logo.png" alt="Manchester Technologies" className="w-full h-full object-contain rounded-2xl" />
                 </span>
-                <h1 className="mt-7 text-3xl sm:text-4xl font-extrabold tracking-tight">Updates are going on</h1>
+                <h1 className="mt-7 text-3xl sm:text-4xl font-extrabold tracking-tight">{mode === 'down' ? 'The server is not answering' : 'Updates are going on'}</h1>
                 <p className="mt-3 text-white/70 text-base leading-relaxed">
                     {message || 'We are making some updates. The site will be back shortly.'}
                 </p>
@@ -96,6 +98,7 @@ export default function MaintenanceGate({ children }) {
     const [view, setView] = useState({ kind: 'ok' });
     const [checking, setChecking] = useState(false);
     const fails = useRef(0);
+    const failingSince = useRef(0);
     const wasBad = useRef(false);
     const timer = useRef(null);
 
@@ -105,8 +108,9 @@ export default function MaintenanceGate({ children }) {
             wasBad.current = true;
             setView({ kind: 'maintenance', message: result.message, until: result.until });
         } else if (result.kind === 'fail') {
+            if (fails.current === 0) failingSince.current = Date.now();
             fails.current += 1;
-            if (fails.current >= FAILS_BEFORE_SHOWING) { wasBad.current = true; setView({ kind: 'down' }); }
+            if (fails.current >= FAILS_BEFORE_SHOWING && Date.now() - failingSince.current >= WAKE_TIME) { wasBad.current = true; setView({ kind: 'down' }); }
         } else {
             fails.current = 0;
             if (wasBad.current) { window.location.reload(); return; } // back online: start from a clean, current page
@@ -126,21 +130,22 @@ export default function MaintenanceGate({ children }) {
         let stopped = false;
         const loop = async () => {
             if (stopped) return;
-            if (document.visibilityState === 'visible' && !inExam()) await run();
+            if ((view.kind === 'ok' ? inUse() : document.visibilityState === 'visible') && !inExam()) await run();
             if (stopped) return;
             timer.current = setTimeout(loop, view.kind === 'ok' && fails.current === 0 ? OK_EVERY : BAD_EVERY);
         };
-        timer.current = setTimeout(loop, 1500);
+        timer.current = setTimeout(loop, 0); // at once: this is also what wakes a sleeping server
         const onMaintenance = (e) => { wasBad.current = true; setView({ kind: 'maintenance', message: e.detail?.message, until: e.detail?.until }); };
         window.addEventListener('app:maintenance', onMaintenance);
         const onVisible = () => { if (document.visibilityState === 'visible' && !inExam()) run(); };
         document.addEventListener('visibilitychange', onVisible);
-        return () => { stopped = true; clearTimeout(timer.current); window.removeEventListener('app:maintenance', onMaintenance); document.removeEventListener('visibilitychange', onVisible); };
+        const stopReturn = onReturn(onVisible);
+        return () => { stopped = true; stopReturn(); clearTimeout(timer.current); window.removeEventListener('app:maintenance', onMaintenance); document.removeEventListener('visibilitychange', onVisible); };
     }, [run, view.kind]);
 
     if (BUILD_FLAG && !inExam() && !isAdminSession() && !staffSignInPage()) return <MaintenanceScreen message="We are making some updates. The site will be back shortly." onRetry={() => window.location.reload()} />;
     if (view.kind !== 'ok' && !inExam() && !isAdminSession() && !staffSignInPage()) {
-        return <MaintenanceScreen mode={view.kind} message={view.kind === 'maintenance' ? view.message : 'We are updating the system and the connection will be back in a moment.'} until={view.until} checking={checking} onRetry={run} />;
+        return <MaintenanceScreen mode={view.kind} message={view.kind === 'maintenance' ? view.message : 'It may be restarting. If this screen stays for more than a few minutes, please tell the administrator.'} until={view.until} checking={checking} onRetry={run} />;
     }
     return children;
 }
