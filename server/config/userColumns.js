@@ -11,4 +11,18 @@ const OMR_ACCESS_SQL = "COALESCE((to_jsonb(u) ->> 'omr_access')::boolean, false)
 /** Postgres error code for "column does not exist" */
 const UNDEFINED_COLUMN = '42703';
 
-module.exports = { OMR_ACCESS_SQL, UNDEFINED_COLUMN };
+/**
+ * The live users table also has a required password_hash column with no default (the table made by init_db.js does not), so a new
+ * account must fill it or the insert is refused. Sign-in reads "password"; both columns always get the same bcrypt hash
+ * (as two parameters: the columns have different types, and PostgreSQL refuses one parameter for both).
+ */
+let passwordHashColumn = null;
+async function hasPasswordHashColumn(pool) {
+    if (passwordHashColumn === null) {
+        const r = await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'password_hash'");
+        passwordHashColumn = r.rows.length > 0;
+    }
+    return passwordHashColumn;
+}
+
+module.exports = { OMR_ACCESS_SQL, UNDEFINED_COLUMN, hasPasswordHashColumn };

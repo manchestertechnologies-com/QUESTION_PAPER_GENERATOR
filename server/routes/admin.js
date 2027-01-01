@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { OMR_ACCESS_SQL, UNDEFINED_COLUMN } = require('../config/userColumns');
+const { OMR_ACCESS_SQL, UNDEFINED_COLUMN, hasPasswordHashColumn } = require('../config/userColumns');
 const bcrypt = require('bcryptjs');
 const pool = require('../config/postgres');
 const auth = require('../middleware/auth');
@@ -94,11 +94,12 @@ router.post('/teachers', [auth, checkRole(['admin'])], async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
 
         // 2. Insert into PostgreSQL (Primary Source of Truth)
+        const both = await hasPasswordHashColumn(pool);
         const insertRes = await pool.query(`
-            INSERT INTO public.users (name, email, password, role, subject)
-            VALUES ($1, $2, $3, 'teacher', $4)
+            INSERT INTO public.users (name, email, password, role, subject${both ? ', password_hash' : ''})
+            VALUES ($1, $2, $3, 'teacher', $4${both ? ', $5' : ''})
             RETURNING id, name, email, role, subject, created_at
-        `, [cleanName, cleanEmail, hashedPassword, cleanSubject]);
+        `, [cleanName, cleanEmail, hashedPassword, cleanSubject, ...(both ? [hashedPassword] : [])]);
 
         const row = insertRes.rows[0];
         const teacherData = {
@@ -207,9 +208,10 @@ router.put('/teachers/:id/password', [auth, checkRole(['admin'])], async (req, r
 
     try {
         const hashedPassword = await bcrypt.hash(newPassword.trim(), 10);
+        const both = await hasPasswordHashColumn(pool);
         const result = await pool.query(
-            "UPDATE public.users SET password = $1 WHERE id::text = $2 AND role = 'teacher' RETURNING email",
-            [hashedPassword, teacherId]
+            `UPDATE public.users SET password = $1${both ? ', password_hash = $3' : ''} WHERE id::text = $2 AND role = 'teacher' RETURNING email`,
+            [hashedPassword, teacherId, ...(both ? [hashedPassword] : [])]
         );
         if (result.rowCount === 0) {
             return res.status(404).json({ msg: 'Faculty account not found.' });
