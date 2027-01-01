@@ -1,9 +1,10 @@
 // Create a paper in two steps: 1) NEET / JEE / CET / Assignment, 2) name, date, time and how many questions per subject.
 // The same details form is used later to change a paper's details.
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
 import { Atom, FlaskConical, Calculator, Leaf, NotebookPen, Check } from 'lucide-react';
-import { ALL_SUBJECTS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow } from './examTypes';
+import { ALL_SUBJECTS, DEMO_KINDS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow } from './examTypes';
 import { createExam, loadExam, saveDetails, errorText } from './paperApi';
 import { TopBar, Btn, Loading, ErrorBox, useHomePath } from './ui';
 
@@ -14,6 +15,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function ChooseKind() {
     const navigate = useNavigate();
     const home = useHomePath();
+    const { user } = useContext(AuthContext);
+    if (user?.role === 'demo') return <Navigate to={home} replace />; // a college chooses the exam on its own home page
     return (
         <div className="min-h-screen bg-slate-50">
             <TopBar back={home} title="Create paper" subtitle="Step 1 of 2 · Choose the kind of paper" />
@@ -195,7 +198,11 @@ export function NewPaperDetails() {
     const navigate = useNavigate();
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
+    const { user } = useContext(AuthContext);
+    const home = useHomePath();
+    const isDemo = user?.role === 'demo';
     const t = EXAM_TYPES[kind];
+    if (isDemo && !DEMO_KINDS.includes(kind)) return <Navigate to={home} replace />;
     if (!t) return <ErrorBox text="Unknown kind of paper." />;
 
     const initial = {
@@ -221,7 +228,7 @@ export function NewPaperDetails() {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <TopBar back="/papers/new" title={`New ${t.label} paper`} subtitle="Step 2 of 2 · Details" />
+            <TopBar back={isDemo ? home : '/papers/new'} title={`New ${t.label} paper`} subtitle={isDemo ? 'Details' : 'Step 2 of 2 · Details'} />
             <main className="mx-auto max-w-3xl px-4 py-6">
                 {err && <ErrorBox text={err} />}
                 <DetailsForm initial={initial} onSubmit={submit} submitLabel="Create paper" busy={busy} />

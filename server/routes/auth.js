@@ -7,6 +7,7 @@ const { loginLimiter } = require('../middleware/rateLimiter');
 const { loginThrottle } = require('../middleware/loginThrottle');
 const { OMR_ACCESS_SQL } = require('../config/userColumns');
 const auth = require('../middleware/auth');
+const BUILT_IN = require('../config/builtInAccounts');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cookie configuration
@@ -59,31 +60,28 @@ router.post('/login', loginLimiter, async (req, res) => {
         return res.status(429).json({ msg: `Too many failed login attempts. Try again in ${Math.ceil(gate.retryAfterSeconds / 60)} minute(s).` });
     }
 
-    // ── Built-in Admin Account (Manchester Technologies) ─────────────────────
-    if (email === 'hello@manchestertechnologies.in') {
-        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-        if (!ADMIN_PASSWORD) {
-            console.error('[AUTH] ADMIN_PASSWORD is not set; admin login is disabled.');
+    // ── Built-in accounts (main admin, demo admin): password from the environment ──
+    const builtIn = Object.prototype.hasOwnProperty.call(BUILT_IN, email) ? BUILT_IN[email] : null;
+    if (builtIn) {
+        const expected = process.env[builtIn.passwordEnv];
+        if (!expected) {
+            console.error(`[AUTH] ${builtIn.passwordEnv} is not set; this admin login is disabled.`);
             return res.status(503).json({ msg: 'Admin login is not configured on the server. Please contact the administrator.' });
         }
 
-        if (!safeEqual(password, ADMIN_PASSWORD)) {
+        if (!safeEqual(password, expected)) {
             loginThrottle.fail(ip, email);
             return res.status(400).json({ msg: INVALID });
         }
         loginThrottle.succeed(ip, email);
 
-        const adminId = '000000000000000000000000';
-        const payload = { id: adminId, role: 'admin' };
-        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '10h' });
+        const { id, name, role } = builtIn;
+        const token = jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '10h' });
 
         // Set HttpOnly cookie
         res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
 
-        return res.json({
-            token,
-            user: { id: adminId, name: 'Manchester Admin', email, role: 'admin' }
-        });
+        return res.json({ token, user: { id, name, email, role } });
     }
 
     // ── Regular user: PostgreSQL ────────────────────────────────────────────
@@ -105,6 +103,9 @@ router.post('/login', loginLimiter, async (req, res) => {
                     subject: pgUser.subject,
                     omrAccess: Boolean(pgUser.omr_access)
                 };
+            } else {
+                const college = await require('../services/demoColleges').findByEmail(email);
+                if (college) userRecord = { ...college, role: 'demo' };
             }
         } catch (pgErr) {
             // A database outage must not look like a wrong password (and must not count as a failed attempt).
@@ -190,6 +191,15 @@ router.get('/me', auth, async (req, res) => {
             return res.json({
                 user: { id, name: 'Manchester Admin', email: 'hello@manchestertechnologies.in', role: 'admin', omrAccess: true }
             });
+        }
+
+        if (role === 'demo_admin') {
+            return res.json({ user: { id, name: 'Demo Admin', email: 'admin@manchestertechnologies.in', role } });
+        }
+
+        if (role === 'demo') {
+            const college = await require('../services/demoColleges').findById(id);
+            return college ? res.json({ user: { ...college, role } }) : res.status(404).json({ msg: 'User not found.' });
         }
 
         // Try PostgreSQL first

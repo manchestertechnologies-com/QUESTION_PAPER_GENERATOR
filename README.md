@@ -217,6 +217,7 @@ dashboard in production. `server/.env.example` is the template.
 |---|---|---|
 | `JWT_SECRET` | yes | Signs and verifies tokens. Login and lab login return 503 if unset. |
 | `ADMIN_PASSWORD` | yes | Password of the built-in admin account. Admin login returns 503 if unset. |
+| `DEMO_ADMIN_PASSWORD` | for college demos | Password of `admin@manchestertechnologies.in`, who creates college demo accounts (4 papers each of NEET, JEE and CET, nothing else). That login returns 503 if unset. |
 | `DATABASE_URL` | yes | Primary PostgreSQL. There is no built-in fallback: if it is unset the primary database is unavailable. |
 | `DB_PHY_11_URL`, `DB_PHY_12_URL`, `DB_CHEM_11_URL`, `DB_CHEM_12_URL`, `DB_MATH_11_URL`, `DB_MATH_12_URL`, `DB_BIO_11_URL`, `DB_BIO_12_URL` | yes | Subject question databases. |
 | `DB_QBP_CONTROL_URL`, `DB_QBP_CONTROL_KEY` | for previous-year / grand-test questions | QBP control Supabase project. Without the key those questions are unavailable. |

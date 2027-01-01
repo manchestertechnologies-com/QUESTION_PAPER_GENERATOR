@@ -28,6 +28,7 @@ const examRoutes = require('./routes/exams.js');
 const labRoutes = require('./routes/lab.js');
 const omrRoutes = require('./routes/omr.js');
 const draftRoutes = require('./routes/drafts.js');
+const demoRoutes = require('./routes/demo.js');
 
 dotenv.config();
 
@@ -177,6 +178,7 @@ app.use('/api/exams', examRoutes);
 app.use('/api/lab', labRoutes);
 app.use('/api/omr', omrRoutes);
 app.use('/api/drafts', draftRoutes);
+app.use('/api/demo', demoRoutes);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 404 handler

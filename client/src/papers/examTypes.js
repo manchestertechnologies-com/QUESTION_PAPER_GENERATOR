@@ -70,6 +70,7 @@ export const EXAM_TYPES = {
 };
 
 export const KIND_ORDER = ['NEET', 'JEE', 'CET', 'ASSIGNMENT'];
+export const DEMO_KINDS = ['NEET', 'JEE', 'CET']; // what a college demo account may make (the server enforces it)
 
 export const KIND_STYLE = {
     NEET: { chip: 'bg-teal-50 text-teal-700 border-teal-200', solid: 'bg-teal-600', ring: 'hover:border-teal-400' },

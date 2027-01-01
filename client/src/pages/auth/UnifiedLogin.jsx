@@ -5,6 +5,8 @@ import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertTriangle, Sparkles, FileText, ScanLine, ShieldCheck } from 'lucide-react';
 import { SPRING } from '../../ui/motion';
 
+const HOME = { admin: '/admin/dashboard', teacher: '/teacher/dashboard', demo_admin: '/demo-admin', demo: '/demo' };
+
 const UnifiedLogin = () => {
     const [formData, setFormData] = useState({ email: '', password: '' });
     const { login, user } = useContext(AuthContext);
@@ -28,10 +30,7 @@ const UnifiedLogin = () => {
     }, [isSubmitting]);
 
     // If already logged in, redirect them
-    if (user) {
-        if (user.role === 'admin') return <Navigate to="/admin/dashboard" />;
-        if (user.role === 'teacher') return <Navigate to="/teacher/dashboard" />;
-    }
+    if (HOME[user?.role]) return <Navigate to={HOME[user.role]} />;
 
     const onSubmit = async e => {
         e.preventDefault();
@@ -39,11 +38,7 @@ const UnifiedLogin = () => {
         setIsSubmitting(true);
         try {
             const loggedInUser = await login(formData.email, formData.password);
-            if (loggedInUser.role === 'admin') {
-                navigate('/admin/dashboard');
-            } else if (loggedInUser.role === 'teacher') {
-                navigate('/teacher/dashboard');
-            }
+            if (HOME[loggedInUser.role]) navigate(HOME[loggedInUser.role]);
         } catch (err) {
             setError(err.msg || err.message || 'Invalid email or password. Please try again.');
         } finally {

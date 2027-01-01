@@ -9,9 +9,11 @@ const supabaseQuestions = require('../services/supabaseQuestions');
 const { createNotification } = require('./notifications');
 
 const storage = require('../services/postgresStorage');
+const demo = require('../services/demoAccess');
 
 // Helper to record question usage and notify admin
 async function handlePaperFinalization(paper, user, exam = null, { notify = true } = {}) {
+    if (user.role === demo.DEMO) return; // a demo paper must not mark questions as used for the real papers
     try {
         const qList = Array.isArray(paper.questions) ? paper.questions : [];
         if (qList.length > 0) {
@@ -213,6 +215,17 @@ router.get('/proxy-image', async (req, res) => {
 // @access  Teacher / Admin
 router.post('/', [auth, checkRole(['admin', 'teacher'])], async (req, res) => {
     try {
+        if (req.user.role === demo.DEMO) {
+            const kind = demo.kindOf(req.body);
+            if (!demo.KINDS.includes(kind)) return res.status(403).json({ msg: 'The demo account makes NEET, JEE and CET papers only.' });
+            const made = await demo.oneAtATime(req.user.id, async () => {
+                const { used, limit } = demo.usage(await storage.getPapers(req.user.id));
+                if (used[kind] >= limit) return null;
+                return storage.savePaper({ title: `${kind} paper`, ...demo.paperFields(req.body, kind), teacherId: req.user.id, examId: null });
+            });
+            if (!made) return res.status(403).json({ msg: `You have already made all ${demo.PAPERS_PER_KIND} ${kind} papers of this demo.` });
+            return res.json(made);
+        }
         const { examId, silent, ...rest } = req.body;
         const examType = req.body.examType || req.body.exam_type || (req.body.title && /CET|KCET/i.test(req.body.title) ? 'CET' : (req.body.title && /NEET/i.test(req.body.title) ? 'NEET' : 'CUSTOM'));
         const paperData = {
@@ -347,7 +360,7 @@ router.put('/:id', [auth, checkRole(['teacher', 'admin'])], async (req, res) => 
         const paper = await loadPaperFor(req, res);
         if (!paper) return;
 
-        const updateData = { ...req.body };
+        const updateData = req.user.role === demo.DEMO ? demo.paperFields({ metadata: paper.metadata, ...req.body }, demo.kindOf(paper)) : { ...req.body };
         delete updateData.silent;
         // The P/Q/R/S seed is fixed when the paper is first saved; an update can never replace or drop it.
         const keepSeed = paper.metadata && paper.metadata.pqrsSeed;

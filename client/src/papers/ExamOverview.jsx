@@ -1,8 +1,9 @@
 // One paper: a box per subject showing every question slot - white while empty, green once saved - and how much of the
 // paper is done. Tap a subject to choose its questions.
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Printer, Pencil, Trash2, ChevronRight, AlertTriangle, CheckCircle2, SlidersHorizontal } from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
 import { loadExam, deleteExam, errorText, questionKey, isNumericalQ } from './paperApi';
 import { EXAM_TYPES, KIND_STYLE } from './examTypes';
 import { TopBar, Btn, ProgressBar, Loading, ErrorBox, fmtDate, useHomePath } from './ui';
@@ -11,6 +12,7 @@ export default function ExamOverview() {
     const { id } = useParams();
     const navigate = useNavigate();
     const home = useHomePath();
+    const { user } = useContext(AuthContext);
     const [data, setData] = useState(null);
     const [err, setErr] = useState('');
     const [deleting, setDeleting] = useState(false);
@@ -133,9 +135,12 @@ export default function ExamOverview() {
                     })}
                 </div>
 
-                <div className="mt-10 flex justify-end">
-                    <Btn kind="danger" onClick={remove} busy={deleting}><Trash2 className="h-4 w-4" /> Delete paper</Btn>
-                </div>
+                {/* a demo paper counts towards the college's limit, so it cannot be deleted */}
+                {user?.role !== 'demo' && (
+                    <div className="mt-10 flex justify-end">
+                        <Btn kind="danger" onClick={remove} busy={deleting}><Trash2 className="h-4 w-4" /> Delete paper</Btn>
+                    </div>
+                )}
             </main>
         </div>
     );

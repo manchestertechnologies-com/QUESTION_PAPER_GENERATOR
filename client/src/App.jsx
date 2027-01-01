@@ -26,6 +26,8 @@ const Disqualified = lazy(() => import('./pages/exam/Disqualified'));
 const LabLogin = lazy(() => import('./pages/lab/LabLogin'));
 const LabExamList = lazy(() => import('./pages/lab/LabExamList'));
 const StudentLabPortal = lazy(() => import('./pages/exam/StudentLabPortal'));
+const DemoAdmin = lazy(() => import('./pages/demo/DemoAdmin'));
+const DemoHome = lazy(() => import('./pages/demo/DemoHome'));
 const BridgeApp = lazy(() => import('./pages/admin/BridgeApp'));
 
 // ── App Loader Linker ────────────────────────────────────────────────────────
@@ -69,6 +71,8 @@ const ProtectedRoute = ({ children, role }) => {
 
 const STAFF = ['admin', 'teacher'];
 const staff = (el) => <ProtectedRoute role={STAFF}>{el}</ProtectedRoute>;
+// making a question paper: staff, and colleges with a demo account
+const paperMaker = (el) => <ProtectedRoute role={[...STAFF, 'demo']}>{el}</ProtectedRoute>;
 
 function App() {
   return (
@@ -106,13 +110,17 @@ function App() {
                         <Route path="/teacher/commissioned-exam" element={<Navigate to="/papers/new" replace />} />
                         <Route path="/teacher/omr" element={<Navigate to="/teacher/dashboard/omr" replace />} />
 
+                        {/* College demo accounts */}
+                        <Route path="/demo-admin" element={<ProtectedRoute role="demo_admin"><DemoAdmin /></ProtectedRoute>} />
+                        <Route path="/demo" element={<ProtectedRoute role="demo"><DemoHome /></ProtectedRoute>} />
+
                         {/* Question papers (teachers and admin) */}
-                        <Route path="/papers/new" element={staff(<ChooseKind />)} />
-                        <Route path="/papers/new/:kind" element={staff(<NewPaperDetails />)} />
-                        <Route path="/papers/:id" element={staff(<ExamOverview />)} />
-                        <Route path="/papers/:id/details" element={staff(<EditPaperDetails />)} />
-                        <Route path="/papers/:id/subject/:subject" element={staff(<SubjectEditor />)} />
-                        <Route path="/papers/:id/print" element={staff(<PrintPaper />)} />
+                        <Route path="/papers/new" element={paperMaker(<ChooseKind />)} />
+                        <Route path="/papers/new/:kind" element={paperMaker(<NewPaperDetails />)} />
+                        <Route path="/papers/:id" element={paperMaker(<ExamOverview />)} />
+                        <Route path="/papers/:id/details" element={paperMaker(<EditPaperDetails />)} />
+                        <Route path="/papers/:id/subject/:subject" element={paperMaker(<SubjectEditor />)} />
+                        <Route path="/papers/:id/print" element={paperMaker(<PrintPaper />)} />
                         <Route path="/grand-tests/:id/print" element={staff(<GrandTestPrint />)} />
                         <Route path="/grand-tests/:id/analysis" element={staff(<GrandTestAnalysis />)} />
                         <Route path="/pyq/:id/print" element={staff(<GrandTestPrint kind="pyq" />)} />

@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { isAllowed } = require('../services/demoAccess');
 
 const COOKIE_NAME = 'auth_token';
 
@@ -35,13 +36,17 @@ const auth = (req, res, next) => {
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.user = decoded;
-        next();
     } catch (e) {
         if (e.name === 'TokenExpiredError') {
             return res.status(401).json({ msg: 'Token has expired. Please log in again.' });
         }
         return res.status(401).json({ msg: 'Token is not valid.' });
     }
+    // demo accounts reach only the few requests they need; everything else is closed to them
+    if (!isAllowed(req.user, req.method, req.originalUrl)) {
+        return res.status(403).json({ msg: 'This is not part of the demo account.' });
+    }
+    next();
 };
 
 module.exports = auth;

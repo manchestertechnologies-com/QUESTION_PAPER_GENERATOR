@@ -376,7 +376,8 @@ async function getPapers(teacherId = null) {
             [String(teacherId)]
         );
     } else {
-        res = await pool.query('SELECT * FROM public.papers ORDER BY updated_at DESC, created_at DESC');
+        // papers made by college demo accounts stay out of the college's own lists, exams and OMR
+        res = await pool.query("SELECT * FROM public.papers WHERE COALESCE(metadata->>'demo', '') <> 'true' ORDER BY updated_at DESC, created_at DESC");
     }
     return res.rows.map(mapPaperRow);
 }

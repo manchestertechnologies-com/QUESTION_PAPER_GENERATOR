@@ -7,6 +7,7 @@ import { AuthContext } from '../context/AuthContext';
 /** Where "home" is for the signed-in person (the paper list lives on their dashboard). */
 export function useHomePath() {
     const { user } = useContext(AuthContext);
+    if (user?.role === 'demo') return '/demo';
     return user?.role === 'admin' ? '/admin/dashboard/create-paper' : '/teacher/dashboard';
 }
 

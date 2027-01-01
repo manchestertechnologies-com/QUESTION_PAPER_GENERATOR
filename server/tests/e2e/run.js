@@ -67,6 +67,7 @@ async function waitForHealth(timeoutMs) {
         DB_POOL_IDLE_MS: '0',
         JWT_SECRET: 'local-test-jwt-secret',
         ADMIN_PASSWORD: 'local-test-admin-pass',
+        DEMO_ADMIN_PASSWORD: 'local-test-demo-pass',
         LAB_ID: 'TESTLAB',
         LAB_PASSWORD: 'local-test-lab-pass',
         ALLOWED_ORIGINS: '',
@@ -110,6 +111,7 @@ async function waitForHealth(timeoutMs) {
             console.log('[sandbox] Ready. API on http://127.0.0.1:' + API_PORT + '  (throw-away database, nothing real is touched)');
             console.log('[sandbox] Start the site with:  npm --prefix client run dev   then open http://localhost:5173');
             console.log('[sandbox] Admin: hello@manchestertechnologies.in / local-test-admin-pass');
+            console.log('[sandbox] Demo admin: admin@manchestertechnologies.in / local-test-demo-pass');
             console.log('[sandbox] Teachers: physics@gmail.com, chemistry@gmail.com ... / local-test-faculty-pass');
             console.log('[sandbox] Students (lab portal): T001, T002, T003   Lab login: TESTLAB / local-test-lab-pass');
             console.log('[sandbox] Press Ctrl+C to stop.');
